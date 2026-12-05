@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LeafGuard AI — Plant Disease Detection</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="lg-ambient" aria-hidden="true">
+    <div class="lg-orb lg-orb--emerald"></div>
+    <div class="lg-orb lg-orb--teal"></div>
+  </div>
+
+  <div class="lg-shell">
+    <!-- Left Sidebar -->
+    <aside class="lg-sidebar" id="lg-sidebar" aria-label="LeafGuard navigation">
+      <div class="lg-brand">
+        <div class="lg-logo" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
+            <path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.5 19 2c1 2 2 4.2 2 8 0 5.5-4.8 10-10 10Z" />
+            <path d="M2 21c0-3 1.9-5.4 5-6" stroke-linecap="round" />
+          </svg>
+        </div>
+        <div>
+          <h1>LeafGuard AI</h1>
+          <p>Plant Pathology Lab</p>
+        </div>
+      </div>
+
+      <nav class="lg-nav" aria-label="Dashboard views">
+        <button type="button" class="lg-nav-btn is-active" data-view="scanner">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="7" rx="1.5" /><rect x="14" y="3" width="7" height="7" rx="1.5" /><rect x="3" y="14" width="18" height="7" rx="1.5" /></svg>
+          <span>Diagnostic Scanner</span>
+        </button>
+        <button type="button" class="lg-nav-btn" data-view="treatment">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 12l2 2 4-4M12 3l8 4v5c0 5.2-3.4 9.7-8 11-4.6-1.3-8-5.8-8-11V7l8-4Z" stroke-linecap="round" stroke-linejoin="round" /></svg>
+          <span>Treatment Guide</span>
+        </button>
+        <button type="button" class="lg-nav-btn" data-view="history">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5M12 7v5l3 2" stroke-linecap="round" stroke-linejoin="round" /></svg>
+          <span>Scan Log</span>
+        </button>
+        <button type="button" class="lg-nav-btn" data-view="backend">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 2 2 7l10 5 10-5-10-5ZM2 17l10 5 10-5M2 12l10 5 10-5" stroke-linecap="round" stroke-linejoin="round" /></svg>
+          <span>CNN &amp; OpenCV API</span>
+        </button>
+      </nav>
+
+      <div class="lg-upload-panel">
+        <div class="lg-dropzone" id="lg-dropzone" tabindex="0" role="button" aria-label="Upload leaf image">
+          <input type="file" id="lg-file-input" accept="image/*" hidden />
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+          <p class="lg-dropzone__title">Upload Leaf Photo</p>
+          <p class="lg-dropzone__sub">PNG · JPG · WEBP</p>
+        </div>
+        <button type="button" class="lg-sample-btn" id="lg-sample-btn">
+          Load Synthetic Blight Sample
+        </button>
+      </div>
+
+      <div class="lg-sidebar-footer">
+        <a href="../../index.html#projects" class="lg-back-link">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M19 12H5M12 19l-7-7 7-7" stroke-linecap="round" stroke-linejoin="round" /></svg>
+          <span>Back to Portfolio</span>
+        </a>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <div class="lg-main">
+      <header class="lg-topbar">
+        <div class="lg-topbar__left">
+          <button type="button" class="lg-mobile-btn" id="lg-mobile-btn" aria-label="Toggle sidebar">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M3 12h18M3 18h18" stroke-linecap="round" /></svg>
+          </button>
+          <div>
+            <span class="lg-eyebrow">OpenCV Segmentation · CNN Diagnostics</span>
+            <h2 id="lg-doc-title">Awaiting Leaf Sample</h2>
+          </div>
+        </div>
+
+        <div class="lg-telemetry-strip">
+          <div class="lg-pill">
+            <span>Lesion Area:</span>
+            <strong id="pill-lesion">—</strong>
+          </div>
+          <div class="lg-pill">
+            <span>Severity:</span>
+            <strong id="pill-severity">—</strong>
+          </div>
+          <div class="lg-pill lg-api-pill">
+            <span class="lg-dot" id="lg-api-dot"></span>
+            <span id="lg-api-text">Client OpenCV Active</span>
+          </div>
+        </div>
+      </header>
+
+      <main class="lg-content">
+        <!-- VIEW 1: DIAGNOSTIC SCANNER -->
+        <section class="lg-view is-active" id="view-scanner">
+          <div class="lg-scanner-grid">
+            <!-- Left 2 Visual Canvases -->
+            <div class="lg-canvases">
+              <article class="lg-card">
+                <div class="lg-card__head">
+                  <h3>Original Leaf Image</h3>
+                  <span class="lg-badge" id="lg-dim-badge">—</span>
+                </div>
+                <div class="lg-canvas-frame">
+                  <canvas id="lg-canvas-orig" width="440" height="320"></canvas>
+                  <p class="lg-empty" id="lg-empty-orig">Upload a leaf photo or load the synthetic sample</p>
+                </div>
+              </article>
+
+              <article class="lg-card">
+                <div class="lg-card__head">
+                  <h3>Enhanced + Infected Region Overlay</h3>
+                  <span class="lg-badge lg-badge--green">HSV Lesion Mask</span>
+                </div>
+                <div class="lg-canvas-frame">
+                  <canvas id="lg-canvas-mask" width="440" height="320"></canvas>
+                  <p class="lg-empty" id="lg-empty-mask">Highlights chlorotic &amp; necrotic regions from pixel hue</p>
+                </div>
+              </article>
+            </div>
+
+            <!-- Right Pathology Summary Column -->
+            <div class="lg-summary-col">
+              <article class="lg-card">
+                <div class="lg-card__head">
+                  <h3>CNN Diagnosis Summary</h3>
+                  <span class="lg-badge" id="lg-cnn-badge">Static Mode</span>
+                </div>
+                <div class="lg-diagnosis">
+                  <span class="lg-label">Classification Result</span>
+                  <h4 id="lg-disease-name">Pending CNN Model</h4>
+                  <div class="lg-conf-row">
+                    <span>Confidence Score</span>
+                    <strong id="lg-confidence">—</strong>
+                  </div>
+                  <p class="lg-note" id="lg-cnn-note">
+                    Pixel-level HSV lesion segmentation and foliage health analytics are computed live in-browser. Connect the Python Flask + CNN backend (<code>backend/app.py</code>) for species-level disease classification.
+                  </p>
+                </div>
+              </article>
+
+              <article class="lg-card">
+                <div class="lg-card__head">
+                  <h3>Foliage Health Analytics</h3>
+                  <span class="lg-badge">Real Pixel Ratios</span>
+                </div>
+                <div class="lg-bars">
+                  <div class="lg-bar-item">
+                    <div class="lg-bar-meta"><span>Healthy Chlorophyll</span><strong id="pct-healthy">—</strong></div>
+                    <div class="lg-bar-track"><div class="lg-bar-fill lg-fill--green" id="bar-healthy" style="width:0%"></div></div>
+                  </div>
+                  <div class="lg-bar-item">
+                    <div class="lg-bar-meta"><span>Chlorosis / Yellowing</span><strong id="pct-chlorosis">—</strong></div>
+                    <div class="lg-bar-track"><div class="lg-bar-fill lg-fill--amber" id="bar-chlorosis" style="width:0%"></div></div>
+                  </div>
+                  <div class="lg-bar-item">
+                    <div class="lg-bar-meta"><span>Necrotic / Blighted Tissue</span><strong id="pct-necrotic">—</strong></div>
+                    <div class="lg-bar-track"><div class="lg-bar-fill lg-fill--red" id="bar-necrotic" style="width:0%"></div></div>
+                  </div>
+                </div>
+              </article>
+            </div>
+          </div>
+
+          <!-- Severity Threshold & Quick Treatment -->
+          <div class="lg-bottom-grid">
+            <article class="lg-card">
+              <div class="lg-card__head">
+                <h3>Lesion Sensitivity Threshold</h3>
+                <span class="lg-badge" id="val-threshold">Standard</span>
+              </div>
+              <label class="lg-slider-wrap">
+                <span>Adjust HSV Blight Detection Sensitivity</span>
+                <input type="range" id="lg-threshold-slider" min="1" max="3" step="1" value="2" />
+              </label>
+            </article>
+
+            <article class="lg-card">
+              <div class="lg-card__head">
+                <h3>Recommended Next Actions</h3>
+                <span class="lg-badge lg-badge--green">Agronomy Protocol</span>
+              </div>
+              <ul class="lg-checklist" id="lg-quick-actions">
+                <li>Upload a leaf image to assess foliage necrosis ratio and receive tailored hygiene guidance.</li>
+              </ul>
+            </article>
+          </div>
+        </section>
+
+        <!-- VIEW 2: TREATMENT RECOMMENDATIONS -->
+        <section class="lg-view" id="view-treatment" hidden>
+          <article class="lg-card">
+            <div class="lg-card__head">
+              <div>
+                <h3>Plant Care &amp; Treatment Recommendations</h3>
+                <p class="lg-sub">Actionable mitigation steps grounded in observed lesion severity and connected CNN diagnosis.</p>
+              </div>
+            </div>
+            <div class="lg-treatment-grid" id="lg-treatment-cards">
+              <div class="lg-treat-item">
+                <h4>1. Foliar Isolation</h4>
+                <p>Prune visibly necrotic leaves with sanitized shears to limit spore spread across adjacent foliage.</p>
+              </div>
+              <div class="lg-treat-item">
+                <h4>2. Moisture Management</h4>
+                <p>Switch from overhead watering to morning root-zone drip irrigation to keep leaf surfaces dry.</p>
+              </div>
+              <div class="lg-treat-item">
+                <h4>3. Airflow &amp; Spacing</h4>
+                <p>Thin dense canopy clusters to reduce humidity pockets where fungal pathogens thrive.</p>
+              </div>
+              <div class="lg-treat-item">
+                <h4>4. CNN-Verified Treatment</h4>
+                <p>Once the trained Flask CNN classifies the exact pathogen (e.g. Early Blight vs Bacterial Spot), apply the targeted bio-fungicide or copper bactericide.</p>
+              </div>
+            </div>
+          </article>
+        </section>
+
+        <!-- VIEW 3: SCAN LOG -->
+        <section class="lg-view" id="view-history" hidden>
+          <article class="lg-card">
+            <div class="lg-card__head">
+              <h3>Historical Scan Log</h3>
+              <button type="button" class="lg-clear-btn" id="lg-clear-history">Clear Log</button>
+            </div>
+            <div class="lg-table-wrap">
+              <table class="lg-table">
+                <thead>
+                  <tr>
+                    <th>Sample</th>
+                    <th>Lesion Area</th>
+                    <th>Severity</th>
+                    <th>CNN Diagnosis</th>
+                    <th>Timestamp</th>
+                  </tr>
+                </thead>
+                <tbody id="lg-history-body">
+                  <tr><td colspan="5" class="lg-empty-cell">No scans recorded yet.</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </article>
+        </section>
+
+        <!-- VIEW 4: CNN & OPENCV API -->
+        <section class="lg-view" id="view-backend" hidden>
+          <article class="lg-card">
+            <div class="lg-card__head">
+              <div>
+                <h3>Backend Integration &amp; OpenCV + CNN Architecture</h3>
+                <p class="lg-sub">Python Flask + OpenCV + TensorFlow/Keras CNN + MySQL</p>
+              </div>
+            </div>
+            <div class="lg-arch-grid">
+              <div class="lg-arch-card">
+                <h4>1. OpenCV Leaf Preprocessing</h4>
+                <p>Resizes input leaf image to <code>224x224</code>, applies Gaussian denoising + LAB contrast normalization, and segments HSV chlorotic/necrotic masks.</p>
+              </div>
+              <div class="lg-arch-card">
+                <h4>2. CNN Classification Endpoint</h4>
+                <p><code>POST /api/scan</code> loads the trained Keras CNN model (<code>models/leafguard_cnn.h5</code>) to output disease class, confidence score, and overlay mask.</p>
+              </div>
+              <div class="lg-arch-card">
+                <h4>3. MySQL Scan Logging</h4>
+                <p>Stores scan metadata, lesion area percentage, predicted disease, and timestamp in <code>leaf_scans</code> (<code>backend/schema.sql</code>).</p>
+              </div>
+              <div class="lg-arch-card">
+                <h4>4. Local Run Instructions</h4>
+                <pre class="lg-code">cd projects/leafguard-ai/backend
+pip install -r requirements.txt
+python app.py
+# API listens on http://127.0.0.1:5003</pre>
+              </div>
+            </div>
+          </article>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <div class="lg-toast" id="lg-toast" role="status" aria-live="polite"></div>
+  <script src="app.js" defer></script>
+</body>
+</html>
